@@ -667,6 +667,19 @@ function greetCasual(this: {name: string}, message: string) {
 expectTypeOf(greetFormal).not.toEqualTypeOf(greetCasual)
 ```
 
+The default `.toEqualTypeOf` check can ignore a missing `this` parameter because it relies on TypeScript's internal identity check. Use `.branded` or check `.thisParameter` directly to distinguish these types:
+
+```typescript
+type WithThis = (this: {name: string}, message: string) => string
+type WithoutThis = (message: string) => string
+
+expectTypeOf<WithThis>().toEqualTypeOf<WithoutThis>()
+// @ts-expect-error
+expectTypeOf<WithThis>().branded.toEqualTypeOf<WithoutThis>()
+expectTypeOf<WithThis>().thisParameter.toEqualTypeOf<{name: string}>()
+expectTypeOf<WithoutThis>().thisParameter.toBeUnknown()
+```
+
 Class instance types:
 
 ```typescript
