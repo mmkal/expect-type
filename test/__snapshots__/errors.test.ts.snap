@@ -361,6 +361,13 @@ exports[`usage.test.ts > So, if you have an extremely deep type that ALSO has an
     Arguments for the rest parameter 'MISMATCH' were not provided."
 `;
 
+exports[`usage.test.ts > The default \`.toEqualTypeOf\` check can ignore a missing \`this\` parameter because it relies on TypeScript's internal identity check. Use \`.branded\` or check \`.thisParameter\` directly to distinguish these types 1`] = `
+"test/usage-sabotaged-the-default-toequaltypeof-check-ad873e74.ts:7:50 - error TS2344: Type 'WithoutThis' does not satisfy the constraint '"Expected: function, Actual: never"'.
+
+7   expectTypeOf<WithThis>().branded.toEqualTypeOf<WithoutThis>()
+                                                   ~~~~~~~~~~~"
+`;
+
 exports[`usage.test.ts > To check that a type extends another type, use \`.toExtend\` 1`] = `
 "test/usage-sabotaged-to-check-that-a-4c9264f4.ts:4:33 - error TS2344: Type '{ b: number; }' does not satisfy the constraint '{ a: "Expected: never, Actual: number"; b: "Expected: number, Actual: never"; }'.
   Property 'a' is missing in type '{ b: number; }' but required in type '{ a: "Expected: never, Actual: number"; b: "Expected: number, Actual: never"; }'.
