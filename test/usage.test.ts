@@ -306,6 +306,12 @@ test('Make assertions about object properties', () => {
   expectTypeOf(obj).toHaveProperty('a').not.toBeString()
 })
 
+test('`.toHaveProperty` uses `keyof`, so it accepts any property key on `never`. Use `.not.toBeNever()` to reject `never` explicitly', () => {
+  expectTypeOf<never>().toHaveProperty('anyKey')
+  // @ts-expect-error
+  expectTypeOf<never>().not.toBeNever()
+})
+
 test('`.toEqualTypeOf` can be used to distinguish between functions', () => {
   type NoParam = () => void
   type HasParam = (s: string) => void
