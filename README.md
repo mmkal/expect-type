@@ -413,6 +413,14 @@ expectTypeOf(obj).toHaveProperty('b').toBeString()
 expectTypeOf(obj).toHaveProperty('a').not.toBeString()
 ```
 
+`.toHaveProperty` uses `keyof`, so it accepts any property key on `never`. Use `.not.toBeNever()` to reject `never` explicitly:
+
+```typescript
+expectTypeOf<never>().toHaveProperty('anyKey')
+// @ts-expect-error
+expectTypeOf<never>().not.toBeNever()
+```
+
 `.toEqualTypeOf` can be used to distinguish between functions:
 
 ```typescript
