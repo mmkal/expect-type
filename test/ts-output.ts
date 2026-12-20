@@ -13,11 +13,15 @@ export const tsFileErrors = (params: {filepath: string; content: string; realLin
   return params.realLineNumbers ? formatted : simplifyTsOutput(formatted)
 }
 
-export const tsFilesErrors = (files: Array<{filepath: string; content: string}>) => {
+export const tsFilesErrors = (
+  files: Array<{filepath: string; content: string}>,
+  compilerOptions: tsmorph.ts.CompilerOptions = {},
+) => {
   const project = new tsmorph.Project({
     tsConfigFilePath: path.resolve(__dirname, '../tsconfig.json'),
     libFolderPath: path.resolve(__dirname, '../node_modules/typescript/lib'),
     skipAddingFilesFromTsConfig: true,
+    compilerOptions,
   })
   project.addSourceFileAtPath('./src/index.ts')
   for (const file of files) {
