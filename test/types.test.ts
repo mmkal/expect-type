@@ -978,3 +978,29 @@ test('toMatchObjectType', () => {
   // @ts-expect-error - type must match exactly, a union that includes the actual type isn't good enough
   expectTypeOf<{a: 1}>().toMatchObjectType<{a: 1 | undefined}>()
 })
+
+test('toHaveProperty accepts numeric string keys for number index signatures', () => {
+  type Indexed = {[key: number]: {id: string}}
+  expectTypeOf<Indexed>().toHaveProperty('123').toHaveProperty('id').toBeString()
+  expectTypeOf<Indexed>().toHaveProperty('-1').toEqualTypeOf<{id: string}>()
+  expectTypeOf<Indexed>().not.toHaveProperty('0123')
+  // @ts-expect-error - a numeric string accesses the same property as a number
+  expectTypeOf<Indexed>().not.toHaveProperty('123')
+  // @ts-expect-error - leading zeros do not round-trip to the same numeric key
+  expectTypeOf<Indexed>().toHaveProperty('0123')
+  // @ts-expect-error - string indices on fixed tuples must stay in bounds
+  expectTypeOf<readonly [string]>().toHaveProperty('1')
+  // @ts-expect-error - a union of string and number index signatures rejects a string key
+  expectTypeOf<Indexed | {[key: string]: string}>().toHaveProperty('123')
+})
+
+test('numeric string keys preserve specific properties and canonical spelling', () => {
+  type Indexed = {[key: number]: string; 1: 'one'; 0.25: 'quarter'}
+  expectTypeOf<Indexed>().toHaveProperty('1').toEqualTypeOf<'one'>()
+  expectTypeOf<Indexed>().toHaveProperty('0.25').toEqualTypeOf<'quarter'>()
+  expectTypeOf<Indexed>().not.toHaveProperty('1e1')
+  // @ts-expect-error - a decimal key can access an explicit property
+  expectTypeOf<Indexed>().not.toHaveProperty('0.25')
+  // @ts-expect-error - 1e1 would be spelled 10 when used as a numeric key
+  expectTypeOf<Indexed>().toHaveProperty('1e1')
+})

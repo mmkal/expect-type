@@ -272,10 +272,12 @@ export interface PositiveExpectTypeOf<Actual> extends BaseExpectTypeOf<Actual, {
    * @param MISMATCH - The mismatch arguments.
    * @returns `true`.
    */
-  toHaveProperty: <KeyType extends keyof Actual>(
+  toHaveProperty: <KeyType extends keyof Actual | NumericStringKeys<Actual>>(
     key: KeyType,
-    ...MISMATCH: MismatchArgs<Extends<KeyType, keyof Actual>, true>
-  ) => KeyType extends keyof Actual ? PositiveExpectTypeOf<Actual[KeyType]> : true
+    ...MISMATCH: MismatchArgs<Extends<ResolveKey<Actual, KeyType>, keyof Actual>, true>
+  ) => KeyType extends keyof Actual
+    ? PositiveExpectTypeOf<Actual[KeyType]>
+    : PositiveExpectTypeOf<NumericProperties<Actual>[KeyType & keyof NumericProperties<Actual>]>
 
   /**
    * Inverts the result of the following assertions.
@@ -604,7 +606,7 @@ export interface NegativeExpectTypeOf<Actual> extends BaseExpectTypeOf<Actual, {
    */
   toHaveProperty: <KeyType extends string | number | symbol>(
     key: KeyType,
-    ...MISMATCH: MismatchArgs<Extends<KeyType, keyof Actual>, false>
+    ...MISMATCH: MismatchArgs<Extends<ResolveKey<Actual, KeyType>, keyof Actual>, false>
   ) => true
 }
 
@@ -1162,4 +1164,39 @@ export const expectTypeOf: _ExpectTypeOf = <Actual>(
   getterProperties.forEach((prop: Keys) => Object.defineProperty(obj, prop, {get: () => expectTypeOf({})}))
 
   return obj as ExpectTypeOf<Actual, {positive: true; branded: false}>
+}
+
+// Keep tuples on the existing keyof path (rest elements need positional types)
+// and mixed string/number index signatures, which TypeScript cannot index
+// with a numeric string when they occur together in a union.
+type NumericStringKeys<T> = number extends keyof T
+  ? true extends SkipNumericStrings<T>
+    ? never
+    : NumericString
+  : never
+
+type SkipNumericStrings<T> = T extends readonly unknown[]
+  ? ReadonlyArray<T[number]> extends Readonly<T>
+    ? false
+    : true
+  : string extends keyof T
+    ? true
+    : false
+
+type NumericString = `${number}` | 'NaN' | 'Infinity' | '-Infinity'
+
+// A numeric index signature rejects non-canonical strings like '012' even
+// though they match `${number}`. Check if this key conflicts with a numeric index.
+type ResolveKey<T, K> = K extends keyof T
+  ? K
+  : K extends NumericStringKeys<T>
+    ? Record<K, true> extends Record<number, never>
+      ? K
+      : number
+    : K
+
+// Remap the original keys so explicit properties keep their more specific
+// types even on TypeScript 4.7, which infers number from a numeric string.
+type NumericProperties<T> = {
+  [K in keyof T as K extends number ? (number extends K ? NumericString : `${K}`) : never]: T[K]
 }
