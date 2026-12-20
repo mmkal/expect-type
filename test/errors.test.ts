@@ -237,6 +237,22 @@ test('toMatchObjectType', () => {
   `)
 })
 
+test('toEqualTypeOf respects exactOptionalPropertyTypes', () => {
+  const content = `
+    import {expectTypeOf} from '../src'
+    import type {StrictEqualUsingTSInternalIdenticalToOperator as Equal} from '../src'
+    function same<T>(): Equal<T, T> { return true }
+
+    type Optional = {a?: number}
+    type Explicit = {a?: number | undefined}
+    expectTypeOf<Optional>().not.toEqualTypeOf<Explicit>()
+    expectTypeOf<Explicit>().not.toEqualTypeOf<Optional>()
+    // @ts-expect-error Optional excludes explicit undefined
+    expectTypeOf<Explicit>().toEqualTypeOf<Optional>()
+  `
+  expect(tsFilesErrors([{filepath: 'test/exact.ts', content}], {exactOptionalPropertyTypes: true})).toBe('')
+})
+
 const originalUsageTestFile = fs.readFileSync(__dirname + '/usage.test.ts', 'utf8')
 const usageTestSourceFile = new tsmorph.Project({useInMemoryFileSystem: true}).createSourceFile(
   '/usage.test.ts',

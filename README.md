@@ -520,7 +520,7 @@ type Delete = {
 expectTypeOf<Delete>().toBeCallableWith('abc').parameters.toEqualTypeOf<[string]>()
 expectTypeOf<Delete>()
   .toBeCallableWith(['abc', 'def'], {force: true})
-  .parameters.toEqualTypeOf<[string[], {force: boolean}?]>()
+  .parameters.toEqualTypeOf<[string[], ({force: boolean} | undefined)?]>()
 
 expectTypeOf<Delete>().toBeCallableWith('abc').parameter(0).toBeString()
 expectTypeOf<Delete>().toBeCallableWith('abc').parameter(1).toBeUndefined()

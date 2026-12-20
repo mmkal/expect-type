@@ -130,6 +130,11 @@ export type Extends<Left, Right> = IsNever<Left> extends true ? IsNever<Right> :
  */
 export type ExtendsExcludingAnyOrNever<Left, Right> = IsAny<Left> extends true ? IsAny<Right> : Extends<Left, Right>
 
+// Older compilers can report identity even when explicit undefined prevents assignment.
+type NeedsOptionalCheck = {a: undefined} extends {a?: number}
+  ? false
+  : ReadonlyEquivalent<{a?: number}, {a?: number | undefined}>
+
 /**
  * Checks if two types are strictly equal using
  * the TypeScript internal identical-to operator.
@@ -139,7 +144,11 @@ export type ExtendsExcludingAnyOrNever<Left, Right> = IsAny<Left> extends true ?
 export type StrictEqualUsingTSInternalIdenticalToOperator<L, R> =
   (<T>() => T extends (L & T) | T ? true : false) extends <T>() => T extends (R & T) | T ? true : false
     ? IsNever<L> extends IsNever<R>
-      ? true
+      ? NeedsOptionalCheck extends true
+        ? [L, R] extends [R, L]
+          ? true
+          : false
+        : true
       : false
     : false
 
