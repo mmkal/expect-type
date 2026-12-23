@@ -45,7 +45,7 @@
     "np": "^12.0.0",
     "pkg-pr-new": "0.0.96",
     "strip-ansi": "8.0.0",
-    "ts-morph": "27.0.2",
+    "ts-morph": "29.1.0",
     "typescript": "5.9.3",
     "vitest": "^5.0.0"
   }
