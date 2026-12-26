@@ -36,8 +36,8 @@ importers:
         specifier: 8.0.0
         version: 8.0.0
       ts-morph:
-        specifier: 29.1.0
-        version: 29.1.0
+        specifier: 29.1.1
+        version: 29.1.1
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -3523,8 +3523,8 @@ packages:
     peerDependencies:
       typescript: '>=4.0.0'
 
-  ts-morph@29.1.0:
-    resolution: {integrity: sha512-RZzXwnYyWvrgAkuDwom7zz6WsSjzY3/P6kw5cAhhl8efMpsKvC0DMZ4KgKJj2oWVmsIvCDGjrsfFPKNntm1zYg==}
+  ts-morph@29.1.1:
+    resolution: {integrity: sha512-kMrxKeOU/Uo4lqv6nieSW62h3QjYGT712tt9s/9ipszFbQeG5MFceFi6W1zK8+f3z/mXPmvDZlO/JIgbEYMZfg==}
 
   tslib@1.14.1:
     resolution: {integrity: sha512-Xni35NKzjgMrwevysHTCArtLDpPvye8zV/0E4EyYn43P7/7qvQwPh9BGkHewbMulVntbigmcT7rdX3BNo9wRJg==}
@@ -7609,7 +7609,7 @@ snapshots:
       minimatch: 10.2.6
       typescript: 5.9.3
 
-  ts-morph@29.1.0:
+  ts-morph@29.1.1:
     dependencies:
       '@ts-morph/common': 0.30.0
       code-block-writer: 13.0.3
